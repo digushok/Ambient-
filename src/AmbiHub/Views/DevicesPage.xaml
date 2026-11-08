@@ -1,0 +1,268 @@
+<UserControl x:Class="AmbiHub.Views.DevicesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <Grid Margin="32,26,32,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="290" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Grid.ColumnSpan="2" Margin="0,0,0,20">
+            <TextBlock Text="Устройства" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="Ленты на Arduino (USB) и WLED (Wi-Fi). Все устройства работают одновременно." Style="{StaticResource PageSubtitle}" />
+        </StackPanel>
+
+        <!-- Список устройств -->
+        <DockPanel Grid.Row="1" Margin="0,0,20,24">
+            <Grid DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ui:Button x:Name="AddButton" Content="Добавить устройство" Appearance="Primary" HorizontalAlignment="Stretch"
+                           Icon="{ui:SymbolIcon Add24}" Click="Add_Click">
+                    <ui:Button.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Arduino (Adalight, USB)" Click="AddAdalight_Click" />
+                            <MenuItem Header="WLED (Wi-Fi)" Click="AddWled_Click" />
+                        </ContextMenu>
+                    </ui:Button.ContextMenu>
+                </ui:Button>
+                <ui:Button Grid.Column="2" Icon="{ui:SymbolIcon Delete24}" ToolTip="Удалить устройство" Click="Remove_Click" />
+            </Grid>
+            <ListBox Style="{StaticResource BareList}" ItemContainerStyle="{StaticResource TileItem}"
+                     ItemsSource="{Binding Devices}" SelectedItem="{Binding Selected}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Ellipse Margin="0,6,12,0" VerticalAlignment="Top">
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse" BasedOn="{StaticResource Dot}">
+                                        <Setter Property="Fill" Value="{StaticResource TextMuted}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Connected}" Value="True">
+                                                <Setter Property="Fill" Value="{StaticResource Ok}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{Binding Config.Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Config.KindTitle}" Style="{StaticResource Hint}" Margin="0,2,0,0" />
+                                <TextBlock Text="{Binding Status}" Style="{StaticResource Hint}" Foreground="{StaticResource TextMuted}"
+                                           Margin="0,2,0,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <!-- Настройки выбранного устройства -->
+        <ScrollViewer Grid.Row="1" Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+            <StackPanel DataContext="{Binding Selected}" Margin="0,0,0,24">
+
+                <Border Style="{StaticResource Panel}">
+                    <StackPanel>
+                        <TextBlock Text="Основное" Style="{StaticResource SectionTitle}" />
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Название" Style="{StaticResource Label}" />
+                            <TextBox Grid.Column="1" Text="{Binding Config.Name, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Включено" Style="{StaticResource Label}" />
+                            </StackPanel>
+                            <ui:ToggleSwitch Grid.Column="1" IsChecked="{Binding Config.Enabled}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Arduino -->
+                <Border Style="{StaticResource Panel}" Visibility="{Binding Config.Kind, Converter={StaticResource EnumVis}, ConverterParameter=Adalight}">
+                    <StackPanel>
+                        <TextBlock Text="Подключение Arduino" Style="{StaticResource SectionTitle}" />
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="COM-порт" Style="{StaticResource Label}" />
+                            <ComboBox x:Name="PortBox" Grid.Column="1" IsEditable="True" Text="{Binding Config.PortName, UpdateSourceTrigger=LostFocus}"
+                                      DropDownOpened="PortBox_DropDownOpened" ToolTip="Пусто — автоматический поиск Arduino" />
+                            <ui:Button Grid.Column="2" Margin="8,0,0,0" Content="Найти" Icon="{ui:SymbolIcon Search24}" Click="DetectPort_Click" />
+                        </Grid>
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Скорость, бод" Style="{StaticResource Label}" />
+                            <ComboBox Grid.Column="1" ItemsSource="{Binding DataContext.BaudRates, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                      SelectedItem="{Binding Config.BaudRate}" />
+                        </Grid>
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Количество диодов" Style="{StaticResource Label}" />
+                            <ui:NumberBox Grid.Column="1" Value="{Binding Config.LedCount, Converter={StaticResource IntNum}}" Minimum="1" Maximum="1000" SmallChange="1"
+                                          MaxDecimalPlaces="0" ClearButtonEnabled="False" />
+                        </Grid>
+                        <TextBlock x:Name="SerialHint" Style="{StaticResource Hint}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- WLED -->
+                <Border Style="{StaticResource Panel}" Visibility="{Binding Config.Kind, Converter={StaticResource EnumVis}, ConverterParameter=Wled}">
+                    <StackPanel>
+                        <TextBlock Text="Подключение WLED" Style="{StaticResource SectionTitle}" />
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="IP-адрес или имя" Style="{StaticResource Label}" />
+                            <ui:TextBox Grid.Column="1" PlaceholderText="192.168.1.50" Text="{Binding Config.Host, UpdateSourceTrigger=LostFocus}" />
+                            <ui:Button x:Name="ScanButton" Grid.Column="2" Margin="8,0,0,0" Content="Найти в сети" Icon="{ui:SymbolIcon Wifi124}" Click="Scan_Click" />
+                        </Grid>
+                        <StackPanel x:Name="ScanPanel" Visibility="Collapsed" Margin="200,0,0,14">
+                            <ProgressBar x:Name="ScanProgress" Height="3" Maximum="100" Margin="0,0,0,8" />
+                            <TextBlock x:Name="ScanStatus" Style="{StaticResource Hint}" Margin="0,0,0,6" />
+                            <ItemsControl x:Name="ScanResults">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{StaticResource Surface}" CornerRadius="8" Padding="12,8" Margin="0,0,0,6">
+                                            <Grid>
+                                                <StackPanel>
+                                                    <TextBlock FontWeight="SemiBold" Text="{Binding Name}" />
+                                                    <TextBlock Style="{StaticResource Hint}">
+                                                        <Run Text="{Binding Host, Mode=OneWay}" /> · WLED <Run Text="{Binding Version, Mode=OneWay}" /> · <Run Text="{Binding LedCount, Mode=OneWay}" /> LED
+                                                    </TextBlock>
+                                                </StackPanel>
+                                                <ui:Button HorizontalAlignment="Right" Content="Выбрать" Click="PickWled_Click" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Протокол" Style="{StaticResource Label}" />
+                            <ComboBox Grid.Column="1" ItemsSource="{Binding DataContext.WledProtocols, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                      SelectedValuePath="Value" SelectedValue="{Binding Config.Protocol}" />
+                        </Grid>
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Количество диодов" Style="{StaticResource Label}" />
+                            <ui:NumberBox Grid.Column="1" Value="{Binding Config.LedCount, Converter={StaticResource IntNum}}" Minimum="1" Maximum="4000" SmallChange="1"
+                                          MaxDecimalPlaces="0" ClearButtonEnabled="False" />
+                            <ui:Button Grid.Column="2" Margin="8,0,0,0" Content="Взять из WLED" Click="WledCount_Click" />
+                        </Grid>
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Начальный диод" Style="{StaticResource Label}" />
+                            <ui:NumberBox Grid.Column="1" Value="{Binding Config.StartIndex, Converter={StaticResource IntNum}}" Minimum="0" Maximum="4000" SmallChange="1"
+                                          MaxDecimalPlaces="0" ClearButtonEnabled="False" />
+                        </Grid>
+                        <TextBlock Style="{StaticResource Hint}"
+                                   Text="Для простой RGB-ленты (без адресных диодов) WLED сообщает 1 диод — вся лента светится одним цветом. Если WLED не включает ленту, проверьте в его настройках «Sync Interfaces → Realtime → Receive UDP realtime»." />
+                    </StackPanel>
+                </Border>
+
+                <!-- Состояние и проверка -->
+                <Border Style="{StaticResource Panel}">
+                    <StackPanel>
+                        <TextBlock Text="Состояние и проверка" Style="{StaticResource SectionTitle}" />
+                        <Grid Margin="0,0,0,14">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse>
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse" BasedOn="{StaticResource Dot}">
+                                            <Setter Property="Fill" Value="{StaticResource Bad}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Connected}" Value="True">
+                                                    <Setter Property="Fill" Value="{StaticResource Ok}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+                                <TextBlock Text="{Binding Status}" Style="{StaticResource Label}" Margin="10,0,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding FpsText}" Style="{StaticResource Value}" />
+                        </Grid>
+                        <WrapPanel>
+                            <ui:Button Content="Красный" Margin="0,0,8,8" Tag="Red" Click="Test_Click" />
+                            <ui:Button Content="Зелёный" Margin="0,0,8,8" Tag="Green" Click="Test_Click" />
+                            <ui:Button Content="Синий" Margin="0,0,8,8" Tag="Blue" Click="Test_Click" />
+                            <ui:Button Content="Белый" Margin="0,0,8,8" Tag="White" Click="Test_Click" />
+                            <ui:Button Content="Бегущий диод" Margin="0,0,8,8" Tag="Chase" Click="Test_Click" />
+                            <ui:Button Content="Стороны экрана" Margin="0,0,8,8" Tag="Sides" Click="Test_Click" />
+                            <ui:Button Content="Стоп" Margin="0,0,8,8" Appearance="Secondary" Tag="None" Click="Test_Click" />
+                        </WrapPanel>
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0"
+                                   Text="«Стороны экрана»: верх — синий, право — зелёный, низ — красный, лево — жёлтый, первый диод мигает белым. Так сразу видно, верно ли задан угол начала и направление ленты." />
+                    </StackPanel>
+                </Border>
+
+                <!-- Сон -->
+                <Border Style="{StaticResource Panel}">
+                    <StackPanel>
+                        <TextBlock Text="Сон ленты" Style="{StaticResource SectionTitle}" />
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="90" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Гасить через" Style="{StaticResource Label}" />
+                            <Slider Grid.Column="1" Minimum="0" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True" TickPlacement="BottomRight"
+                                    Value="{Binding Config.Idle.TimeoutSec, Converter={StaticResource SleepSteps}}" />
+                            <TextBlock Grid.Column="2" Style="{StaticResource Value}" Text="{Binding Config.Idle.TimeoutSec, Converter={StaticResource SleepSteps}}" />
+                        </Grid>
+                        <TextBlock Text="Считать простоем, если:" Style="{StaticResource Hint}" Margin="0,0,0,8" />
+                        <CheckBox Content="Экран полностью чёрный" IsChecked="{Binding Config.Idle.OnBlackScreen}" Margin="0,0,0,4" />
+                        <CheckBox Content="Картинка на экране не меняется" IsChecked="{Binding Config.Idle.OnStaticImage}" Margin="0,0,0,4" />
+                        <CheckBox Content="Нет активности мыши и клавиатуры" IsChecked="{Binding Config.Idle.OnNoInput}" Margin="0,0,0,10" />
+                        <TextBlock Style="{StaticResource Hint}"
+                                   Text="«Никогда» — лента не гаснет, пока работает программа. При выключении, перезагрузке и сне компьютера лента гаснет всегда." />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

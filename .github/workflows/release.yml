@@ -1,0 +1,78 @@
+name: Сборка .exe
+
+# Выпуск создаётся сам, когда в main меняется номер версии в version.json.
+# Метку vX.Y.Z GitHub ставит автоматически. Если выпуск с этим номером уже есть — только сборка.
+on:
+  push:
+    branches: [main]
+    paths: ["version.json", ".github/workflows/release.yml"]
+  workflow_dispatch:      # ручной запуск: Actions → «Сборка .exe» → Run workflow
+
+permissions:
+  contents: write
+
+env:
+  PYTHONUTF8: "1"
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Тесты
+        run: dotnet test tests/AmbiHub.Tests -c Release
+
+      - name: Версия
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = (Get-Content version.json -Raw -Encoding utf8 | ConvertFrom-Json).version
+          "VERSION=$v" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          gh release view "v$v" --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) {
+            "RELEASE_EXISTS=1" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+            Write-Host "Выпуск v$v уже есть — только сборка"
+          } else {
+            "RELEASE_EXISTS=0" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+            Write-Host "Будет создан выпуск v$v"
+          }
+          exit 0
+
+      - name: Сборка
+        run: dotnet publish src/AmbiHub/AmbiHub.csproj -c Release -o dist
+
+      - name: Архив
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "release/AmbiHub" | Out-Null
+          Copy-Item dist/AmbiHub.exe "release/AmbiHub/"
+          Copy-Item docs/Инструкция.txt "release/AmbiHub/"
+          Compress-Archive -Path "release/AmbiHub" -DestinationPath "release/AmbiHub-windows-v$env:VERSION.zip" -Force
+          python tools/release_notes.py --out release/notes.md
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AmbiHub-windows-v${{ env.VERSION }}
+          path: release/*.zip
+
+      - name: Выпуск
+        if: env.RELEASE_EXISTS == '0'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
+          name: AmbiHub ${{ env.VERSION }}
+          body_path: release/notes.md
+          files: release/*.zip

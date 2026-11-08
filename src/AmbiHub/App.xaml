@@ -1,0 +1,26 @@
+<Application x:Class="AmbiHub.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:c="clr-namespace:AmbiHub.Controls"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ui:ThemesDictionary Theme="Dark" />
+                <ui:ControlsDictionary />
+                <ResourceDictionary Source="Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <c:EnumVisibility x:Key="EnumVis" />
+            <c:EnumVisibility x:Key="EnumVisNot" Invert="True" />
+            <c:EnumBool x:Key="EnumBool" />
+            <c:BoolVisibility x:Key="BoolVis" />
+            <c:BoolVisibility x:Key="BoolVisNot" Invert="True" />
+            <c:InverseBool x:Key="Not" />
+            <c:HexBrush x:Key="HexBrush" />
+            <c:Format x:Key="Fmt" />
+            <c:SleepSteps x:Key="SleepSteps" />
+            <c:IntNumber x:Key="IntNum" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

@@ -1,0 +1,78 @@
+<ui:FluentWindow x:Class="AmbiHub.MainWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 Title="AmbiHub"
+                 Width="1280" Height="820" MinWidth="1060" MinHeight="680"
+                 WindowStartupLocation="CenterScreen"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica"
+                 WindowCornerPreference="Round"
+                 FontFamily="{StaticResource UiFont}"
+                 Icon="pack://application:,,,/Assets/app.ico">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0" Title="AmbiHub" Height="40" CanMaximize="True">
+            <ui:TitleBar.Icon>
+                <ui:ImageIcon Source="pack://application:,,,/Assets/app.ico" />
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="236" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Боковое меню -->
+            <Grid Grid.Column="0" Margin="12,8,8,14">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <ListBox x:Name="Nav" Style="{StaticResource BareList}" ItemContainerStyle="{StaticResource NavItem}"
+                         SelectionChanged="Nav_SelectionChanged">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Icon}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"
+                                           Width="20" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
+                                <TextBlock Text="{Binding Title}" Margin="12,0,0,0" FontSize="14" VerticalAlignment="Center"
+                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- Общий выключатель -->
+                <Border Grid.Row="1" Style="{StaticResource Panel}" Padding="14,12" Margin="0">
+                    <StackPanel>
+                        <Grid>
+                            <StackPanel>
+                                <TextBlock Text="Подсветка" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" />
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,0">
+                                    <Run Text="{Binding General.HotkeyToggle.Display, Mode=OneWay}" />
+                                </TextBlock>
+                            </StackPanel>
+                            <ui:ToggleSwitch HorizontalAlignment="Right" VerticalAlignment="Center"
+                                             IsChecked="{Binding General.MasterOn}" />
+                        </Grid>
+                        <TextBlock Text="Профиль" Style="{StaticResource Hint}" Margin="0,12,0,4" />
+                        <ComboBox ItemsSource="{Binding Settings.Profiles}" SelectedItem="{Binding ActiveProfile}"
+                                  DisplayMemberPath="Name" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Содержимое страницы -->
+            <Border Grid.Column="1" Background="#0CFFFFFF" CornerRadius="10,0,0,0" BorderBrush="{StaticResource Stroke}" BorderThickness="1,1,0,0">
+                <ContentControl x:Name="PageHost" />
+            </Border>
+        </Grid>
+    </Grid>
+</ui:FluentWindow>

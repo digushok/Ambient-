@@ -1,0 +1,12 @@
+# данные пользователя (%AppData%\AmbiHub) в репозиторий не попадают — они вне папки проекта
+# сборка
+bin/
+obj/
+dist/
+release/
+*.zip
+# среда разработки
+.vs/
+.vscode/
+*.user
+TestResults/

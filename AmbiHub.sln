@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{85F2A557-9090-4B8D-9CFF-6A32E19D1A3E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AmbiHub", "src\AmbiHub\AmbiHub.csproj", "{789832CD-AC3E-43E1-89C0-E0A6515885C9}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{688BDB3B-F344-4418-ACD3-CD4B4702C272}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AmbiHub.Tests", "tests\AmbiHub.Tests\AmbiHub.Tests.csproj", "{3BD28EE0-EA30-4BC8-871C-ACADD7417561}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{789832CD-AC3E-43E1-89C0-E0A6515885C9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{789832CD-AC3E-43E1-89C0-E0A6515885C9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{789832CD-AC3E-43E1-89C0-E0A6515885C9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{789832CD-AC3E-43E1-89C0-E0A6515885C9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3BD28EE0-EA30-4BC8-871C-ACADD7417561}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3BD28EE0-EA30-4BC8-871C-ACADD7417561}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3BD28EE0-EA30-4BC8-871C-ACADD7417561}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3BD28EE0-EA30-4BC8-871C-ACADD7417561}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{789832CD-AC3E-43E1-89C0-E0A6515885C9} = {85F2A557-9090-4B8D-9CFF-6A32E19D1A3E}
+		{3BD28EE0-EA30-4BC8-871C-ACADD7417561} = {688BDB3B-F344-4418-ACD3-CD4B4702C272}
+	EndGlobalSection
+EndGlobal

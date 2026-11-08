@@ -1,0 +1,141 @@
+<UserControl x:Class="AmbiHub.Views.ColorPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,26,32,24" MaxWidth="980" HorizontalAlignment="Left">
+            <TextBlock Text="Цвет" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="Обработка цвета для каждого устройства отдельно. Изменения применяются сразу." Style="{StaticResource PageSubtitle}" Margin="0,4,0,16" />
+
+            <ListBox Style="{StaticResource BareList}" ItemContainerStyle="{StaticResource PillItem}" Margin="0,0,0,16"
+                     ItemsSource="{Binding Devices}" SelectedItem="{Binding Selected}">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Config.Name}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" />
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <StackPanel DataContext="{Binding Selected.Config.Color}">
+                <Border Style="{StaticResource Panel}">
+                    <StackPanel>
+                        <TextBlock Text="Основное" Style="{StaticResource SectionTitle}" />
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="60" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Яркость" Style="{StaticResource Label}" />
+                            <Slider Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding Brightness}" />
+                            <TextBlock Grid.Column="2" Style="{StaticResource Value}" Text="{Binding Brightness, Converter={StaticResource Fmt}, ConverterParameter='{}{0:0}%'}" />
+                        </Grid>
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="60" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Насыщенность" Style="{StaticResource Label}" />
+                            <Slider Grid.Column="1" Minimum="0" Maximum="200" Value="{Binding Saturation}" />
+                            <TextBlock Grid.Column="2" Style="{StaticResource Value}" Text="{Binding Saturation, Converter={StaticResource Fmt}, ConverterParameter='{}{0:0}%'}" />
+                        </Grid>
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="60" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Плавность" Style="{StaticResource Label}" />
+                            <Slider Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding Smoothing}" />
+                            <TextBlock Grid.Column="2" Style="{StaticResource Value}" Text="{Binding Smoothing, Converter={StaticResource Fmt}, ConverterParameter='{}{0:0}'}" />
+                        </Grid>
+                        <TextBlock Style="{StaticResource Hint}" Text="Насыщенность действует в режимах Ambilight. Плавность — насколько мягко лента следует за сменой картинки: 0 — мгновенно, 100 — очень плавно." />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Panel}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,12">
+                            <TextBlock Text="Баланс белого" Style="{StaticResource SectionTitle}" Margin="0" VerticalAlignment="Center" />
+                            <ui:Button HorizontalAlignment="Right" Content="Сбросить" Click="ResetWhite_Click" />
+                        </Grid>
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="60" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Красный" Style="{StaticResource Label}" />
+                            <Slider Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding WhiteR}" />
+                            <TextBlock Grid.Column="2" Style="{StaticResource Value}" Text="{Binding WhiteR, Converter={StaticResource Fmt}, ConverterParameter='{}{0:0}%'}" />
+                        </Grid>
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="60" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Зелёный" Style="{StaticResource Label}" />
+                            <Slider Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding WhiteG}" />
+                            <TextBlock Grid.Column="2" Style="{StaticResource Value}" Text="{Binding WhiteG, Converter={StaticResource Fmt}, ConverterParameter='{}{0:0}%'}" />
+                        </Grid>
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="60" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Синий" Style="{StaticResource Label}" />
+                            <Slider Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding WhiteB}" />
+                            <TextBlock Grid.Column="2" Style="{StaticResource Value}" Text="{Binding WhiteB, Converter={StaticResource Fmt}, ConverterParameter='{}{0:0}%'}" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <ui:Button Content="Показать белый на ленте" Click="TestWhite_Click" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Hint}" Text="Включите белый и уменьшайте каналы, пока лента не станет нейтрально-белой. У простых RGB-лент обычно приходится убавить синий." />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Panel}">
+                    <StackPanel>
+                        <TextBlock Text="Тонкая настройка" Style="{StaticResource SectionTitle}" />
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="60" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Гамма" Style="{StaticResource Label}" />
+                            <Slider Grid.Column="1" Minimum="0.5" Maximum="3" Value="{Binding Gamma}" />
+                            <TextBlock Grid.Column="2" Style="{StaticResource Value}" Text="{Binding Gamma, Converter={StaticResource Fmt}, ConverterParameter='{}{0:0.00}'}" />
+                        </Grid>
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="60" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Порог чёрного" Style="{StaticResource Label}" />
+                            <Slider Grid.Column="1" Minimum="0" Maximum="60" Value="{Binding BlackThreshold}" />
+                            <TextBlock Grid.Column="2" Style="{StaticResource Value}" Text="{Binding BlackThreshold, Converter={StaticResource Fmt}, ConverterParameter='{}{0:0}'}" />
+                        </Grid>
+                        <Grid Style="{StaticResource Row}">
+                            <StackPanel>
+                                <TextBlock Text="Убирать чёрные полосы (фильмы 21:9 / 16:9)" Style="{StaticResource Label}" />
+                                <TextBlock Text="Зоны автоматически сдвигаются к краю картинки" Style="{StaticResource Hint}" />
+                            </StackPanel>
+                            <ui:ToggleSwitch HorizontalAlignment="Right" IsChecked="{Binding Letterbox}" />
+                        </Grid>
+                        <TextBlock Style="{StaticResource Hint}" Text="Гамма делает тёмные цвета глубже (1.0 — без коррекции, 1.6–2.2 — естественнее для светодиодов). Порог чёрного гасит ленту на почти чёрной картинке, чтобы не было грязного свечения." />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

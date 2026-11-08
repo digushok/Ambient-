@@ -1,0 +1,7 @@
+<Project>
+  <!-- Номер версии берётся из version.json в корне: это единственное место, где его надо менять. -->
+  <PropertyGroup>
+    <VersionJson>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)version.json'))</VersionJson>
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($(VersionJson), '"version"\s*:\s*"([0-9.]+)"').Groups[1].Value)</Version>
+  </PropertyGroup>
+</Project>

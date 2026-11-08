@@ -1,0 +1,61 @@
+<UserControl x:Class="AmbiHub.Controls.ColorPicker"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="96" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Grid.Column="0" Margin="0,0,20,0">
+            <Border x:Name="Preview" Width="96" Height="96" CornerRadius="12" BorderBrush="#30FFFFFF" BorderThickness="1">
+                <Border.Effect>
+                    <DropShadowEffect x:Name="Glow" BlurRadius="28" ShadowDepth="0" Opacity="0.6" />
+                </Border.Effect>
+            </Border>
+            <TextBox x:Name="HexBox" Margin="0,10,0,0" HorizontalContentAlignment="Center" FontFamily="Cascadia Mono, Consolas"
+                     LostFocus="HexBox_Commit" KeyDown="HexBox_KeyDown" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="1">
+            <TextBlock Text="Оттенок" Style="{StaticResource Hint}" Margin="0,0,0,4" />
+            <Slider x:Name="Hue" Style="{StaticResource GradientSlider}" Minimum="0" Maximum="360" ValueChanged="Hsv_Changed">
+                <Slider.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#FF0000" Offset="0" />
+                        <GradientStop Color="#FFFF00" Offset="0.1667" />
+                        <GradientStop Color="#00FF00" Offset="0.3333" />
+                        <GradientStop Color="#00FFFF" Offset="0.5" />
+                        <GradientStop Color="#0000FF" Offset="0.6667" />
+                        <GradientStop Color="#FF00FF" Offset="0.8333" />
+                        <GradientStop Color="#FF0000" Offset="1" />
+                    </LinearGradientBrush>
+                </Slider.Background>
+            </Slider>
+            <TextBlock Text="Насыщенность" Style="{StaticResource Hint}" Margin="0,10,0,4" />
+            <Slider x:Name="Sat" Style="{StaticResource GradientSlider}" Minimum="0" Maximum="100" ValueChanged="Hsv_Changed" />
+            <TextBlock Text="Яркость" Style="{StaticResource Hint}" Margin="0,10,0,4" />
+            <Slider x:Name="Val" Style="{StaticResource GradientSlider}" Minimum="0" Maximum="100" ValueChanged="Hsv_Changed" />
+            <TextBlock Text="Белый: цветовая температура" Style="{StaticResource Hint}" Margin="0,10,0,4" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="64" />
+                </Grid.ColumnDefinitions>
+                <Slider x:Name="Kelvin" Style="{StaticResource GradientSlider}" Minimum="1800" Maximum="9000" Value="4000"
+                        ValueChanged="Kelvin_Changed" PreviewMouseDown="Kelvin_PreviewMouseDown">
+                    <Slider.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#FF7E00" Offset="0" />
+                            <GradientStop Color="#FFC88A" Offset="0.3" />
+                            <GradientStop Color="#FFF4EA" Offset="0.6" />
+                            <GradientStop Color="#C9DAFF" Offset="1" />
+                        </LinearGradientBrush>
+                    </Slider.Background>
+                </Slider>
+                <TextBlock x:Name="KelvinText" Grid.Column="1" Style="{StaticResource Value}" />
+            </Grid>
+            <WrapPanel x:Name="Swatches" Margin="0,14,0,0" />
+        </StackPanel>
+    </Grid>
+</UserControl>

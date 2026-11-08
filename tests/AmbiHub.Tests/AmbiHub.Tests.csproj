@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Тесты логики без интерфейса: раскладка ленты, расчёт цвета, обработка, настройки.
+    Файлы программы подключаются напрямую, поэтому тесты идут и на Windows, и на Linux.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\src\AmbiHub\Core\Models.cs" Link="App\Models.cs" />
+    <Compile Include="..\..\src\AmbiHub\Core\Rgb.cs" Link="App\Rgb.cs" />
+    <Compile Include="..\..\src\AmbiHub\Core\LedGeometry.cs" Link="App\LedGeometry.cs" />
+    <Compile Include="..\..\src\AmbiHub\Core\ColorPipeline.cs" Link="App\ColorPipeline.cs" />
+    <Compile Include="..\..\src\AmbiHub\Capture\Frame.cs" Link="App\Frame.cs" />
+    <Compile Include="..\..\src\AmbiHub\Capture\AccentColor.cs" Link="App\AccentColor.cs" />
+  </ItemGroup>
+
+</Project>
